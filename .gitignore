@@ -1,0 +1,18 @@
+# מקורות וידאו — כבדים ולא נדרשים לאתר (הפריימים כבר מחולצים ל-site/frames)
+*.mp4
+
+# פלט של שכבת ההערות המקומית
+notes.json
+הערות-לקלוד.md
+
+# מסמכי מקור
+*.pages
+
+# מערכת
+.DS_Store
+node_modules/
+
+# מקורות פונטים — העותקים שהאתר משתמש בהם נמצאים ב-site/fonts
+Cooperative-Regular.otf
+Discovery_Fs-Light_Web/
+Discovery_Fs-Medium_Web/
