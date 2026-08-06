@@ -32,5 +32,9 @@ node serve.js
 
 ## פריסה
 
-דחיפה ל‑`main` מפעילה את `.github/workflows/pages.yml` שמפרסם את `site/` ל‑GitHub Pages.
-בהגדרות הריפו: Settings → Pages → Source → **GitHub Actions**.
+האתר מתפרסם מהענף `gh-pages`, שמכיל את תוכן `site/` בשורש. לאחר שינוי:
+
+```bash
+git push origin main
+git subtree push --prefix site origin gh-pages
+```
