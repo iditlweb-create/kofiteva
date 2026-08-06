@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090F">
+<title>קופיטבע — המסע שלכם מתחיל איפה שהשביל נגמר</title>
+<meta name="description" content="קופיטבע - מסעות עומק בטבע הישראלי. טרקים למטיבי לכת, מסעות לילה וכוכבים, ומסלולים בהתאמה אישית.">
+
+<style>
+@font-face{font-family:'Cooperative';src:url('fonts/Cooperative-Regular.otf') format('opentype');font-weight:400;font-display:swap}
+@font-face{font-family:'Discovery';src:url('fonts/Discovery_Fs-Light.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Discovery';src:url('fonts/Discovery_Fs-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+
+:root{
+  --sand:#EADBC0;
+  --dust:#C0A780;
+  --rock-2:#4A3020;
+  --ink:#241811;
+  --night:#0C111E;
+  --trail-o:#F2661E;
+  --trail-b:#1E77B8;
+  --pad:clamp(18px,5vw,80px);
+  --maxw:1240px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#07090F;color:var(--sand);
+  font-family:'Discovery',system-ui,sans-serif;font-weight:300;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  -webkit-tap-highlight-color:rgba(242,102,30,.2);
+}
+h1,h2,h3{font-family:'Cooperative','Discovery',serif;font-weight:400}
+strong,b,.med{font-weight:500}
+p{line-height:1.85;margin:0 0 1.1em}
+a{color:inherit}
+img{max-width:100%}
+
+/* ═══ the film: one continuous canvas behind everything ═══ */
+#film{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:#07090F}
+#veil,#vign,#grain{position:fixed;inset:0;pointer-events:none}
+#veil{z-index:1;background:linear-gradient(to bottom,rgba(7,9,15,.5) 0%,rgba(7,9,15,.06) 30%,rgba(7,9,15,.10) 62%,rgba(7,9,15,.62) 100%)}
+#vign{z-index:1;background:radial-gradient(120% 85% at 50% 50%,transparent 45%,rgba(5,7,12,.62) 100%)}
+#grain{z-index:2;opacity:.15;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>")}
+main{position:relative;z-index:3}
+
+/* ═══ topbar ═══ */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;padding:16px var(--pad);
+  padding-top:max(16px,env(safe-area-inset-top));
+  transition:background .4s,backdrop-filter .4s,padding .4s}
+.topbar.solid{background:rgba(7,9,15,.72);backdrop-filter:blur(14px);padding-block:11px}
+.brand{font-family:'Cooperative',serif;font-size:clamp(19px,2.2vw,28px);color:var(--sand);
+  text-decoration:none;text-shadow:0 2px 18px rgba(0,0,0,.7);white-space:nowrap}
+.brand span{color:var(--trail-o)}
+.nav{display:flex;gap:clamp(12px,2vw,32px);align-items:center}
+.nav a{color:rgba(234,219,192,.85);text-decoration:none;font-size:15px;white-space:nowrap;
+  text-shadow:0 2px 12px rgba(0,0,0,.7);transition:color .25s}
+.btn-mini{border:1px solid rgba(234,219,192,.45);border-radius:99px;padding:8px 18px;font-weight:500}
+@media(hover:hover){
+  .nav a:hover{color:var(--trail-o)}
+  .btn-mini:hover{background:var(--trail-o);border-color:var(--trail-o);color:#fff}
+}
+@media(max-width:720px){
+  .nav a:not(.btn-mini){display:none}
+  .btn-mini{padding:8px 15px;font-size:14px}
+}
+#rail{position:fixed;top:0;inset-inline-start:0;height:2px;width:0;z-index:45;background:var(--trail-o);
+  box-shadow:0 0 14px rgba(242,102,30,.8)}
+
+/* ═══ acts ═══ */
+.act{position:relative}
+.act > .scrim{position:absolute;inset:0;pointer-events:none;z-index:0}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;
+  padding:0 var(--pad);z-index:2;text-align:center}
+.flow{position:relative;z-index:2;padding:clamp(80px,15vh,170px) 0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.gap{position:relative;height:78vh;height:78svh}
+.gap .chap{position:sticky;top:calc(50vh - 10px);display:flex;align-items:center;gap:12px;
+  padding:0 var(--pad);color:rgba(234,219,192,.6);font-size:12.5px;letter-spacing:.3em}
+.gap .chap::before{content:'';width:clamp(28px,6vw,52px);height:1px;background:var(--trail-o)}
+
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform 1.05s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+.w{display:inline-block}
+
+/* ═══ 1 · hero ═══ */
+#hero{height:250vh;height:250svh}
+#hero .scrim{background:linear-gradient(to bottom,rgba(7,9,15,.62) 0%,rgba(7,9,15,.10) 40%,rgba(7,9,15,.10) 70%,rgba(7,9,15,.55) 100%)}
+.hero-in{max-width:1000px;width:100%}
+#hero h1{font-size:clamp(29px,6.6vw,96px);line-height:1.1;margin:0 0 clamp(18px,2.6vw,26px);
+  text-shadow:0 6px 46px rgba(0,0,0,.75)}
+#hero .sub{font-size:clamp(15px,1.65vw,23px);line-height:1.7;max-width:640px;
+  margin:0 auto clamp(28px,4vw,40px);color:rgba(234,219,192,.92);text-shadow:0 3px 24px rgba(0,0,0,.85)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--trail-o);
+  color:#fff;text-decoration:none;padding:clamp(14px,1.6vw,17px) clamp(22px,3vw,38px);border-radius:99px;
+  font-weight:500;font-size:clamp(14.5px,1.3vw,17px);max-width:100%;
+  box-shadow:0 16px 44px rgba(242,102,30,.34);
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+.cta .arw{transition:transform .3s;flex:none}
+@media(hover:hover){
+  .cta:hover{transform:translateY(-3px);box-shadow:0 22px 56px rgba(242,102,30,.5)}
+  .cta:hover .arw{transform:translateX(-6px)}
+}
+.scrollhint{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);color:rgba(234,219,192,.7);font-size:11.5px;letter-spacing:.24em;text-align:center}
+.scrollhint i{display:block;width:1px;height:40px;margin:9px auto 0;
+  background:linear-gradient(var(--trail-o),transparent);animation:drip 2.1s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}
+51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ═══ 2 · quote ═══ */
+#quote{height:230vh;height:230svh}
+#quote .scrim{background:radial-gradient(75% 55% at 50% 50%,rgba(7,9,15,.86) 0%,rgba(7,9,15,.42) 60%,rgba(7,9,15,.18) 100%)}
+.kicker{font-size:clamp(11px,1vw,12.5px);letter-spacing:.32em;color:rgba(234,219,192,.72);
+  display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:clamp(22px,3.4vw,34px)}
+.kicker::before,.kicker::after{content:'';width:clamp(26px,5vw,54px);height:1px;background:rgba(234,219,192,.35);flex:none}
+#quote h2{font-size:clamp(52px,13vw,190px);line-height:.94;margin:0;color:#F3E6CD;
+  text-shadow:0 10px 60px rgba(0,0,0,.7)}
+#quote h2 em{font-style:normal;color:var(--trail-o)}
+.blaze{display:flex;gap:5px;justify-content:center;margin:clamp(20px,3vw,30px) 0 clamp(28px,4vw,40px)}
+.blaze i{display:block;width:clamp(34px,6vw,52px);height:clamp(8px,1.2vw,11px);border-radius:2px;transform:skewX(-14deg)}
+.blaze i:nth-child(1){background:var(--trail-o)}
+.blaze i:nth-child(2){background:#F7F2E8}
+.blaze i:nth-child(3){background:var(--trail-b)}
+.quote{font-size:clamp(19px,3.1vw,44px);line-height:1.5;max-width:17ch;margin:0 auto;
+  color:#F3E6CD;font-family:'Cooperative',serif;text-shadow:0 6px 40px rgba(0,0,0,.8)}
+.quote .mark{color:var(--trail-o);opacity:.6}
+.quote-by{margin-top:clamp(20px,3vw,30px);font-size:13.5px;letter-spacing:.18em;color:rgba(234,219,192,.7)}
+@media(min-width:640px){.quote{max-width:15ch}}
+
+/* ═══ 3 · about ═══ */
+#about .scrim{background:linear-gradient(to bottom,rgba(7,9,15,0) 0%,rgba(20,13,8,.80) 14%,rgba(20,13,8,.86) 86%,rgba(7,9,15,0) 100%)}
+.about-head{text-align:center;margin-bottom:clamp(40px,8vh,90px)}
+.about-head h2{font-size:clamp(32px,6vw,84px);margin:0;color:#F0E2C8;
+  text-shadow:0 3px 0 rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.14)}
+.about-grid{display:grid;gap:clamp(24px,4vw,52px)}
+@media(min-width:900px){.about-grid{grid-template-columns:1.05fr .95fr;align-items:start}}
+.stone{position:relative;padding:clamp(24px,4vw,54px);
+  background:linear-gradient(150deg,rgba(96,70,50,.58),rgba(38,26,17,.74));
+  border-radius:4px;border:1px solid rgba(234,219,192,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 14px rgba(0,0,0,.55),0 26px 60px rgba(0,0,0,.55);
+  backdrop-filter:blur(6px)}
+.stone p{color:#E4D4B8;font-size:clamp(15px,1.25vw,18.5px);
+  text-shadow:0 1px 0 rgba(255,255,255,.10),0 -1px 1px rgba(0,0,0,.7)}
+.stone p:last-child{margin-bottom:0}
+.stone strong{color:#FFF0D6}
+.stone .drop{font-family:'Cooperative',serif;font-size:2.9em;line-height:.8;float:right;
+  margin:6px 0 0 12px;color:var(--trail-o);text-shadow:0 2px 0 rgba(0,0,0,.55)}
+
+.signs{display:flex;flex-direction:column;gap:clamp(14px,2.4vw,28px)}
+.sign{position:relative;padding:clamp(18px,2.2vw,22px) clamp(20px,2.6vw,34px);color:#3A2412;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.055) 0 2px,transparent 2px 7px),
+    linear-gradient(96deg,#C89B62,#A9793F 48%,#BE8E56);
+  border-radius:5px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 8px rgba(0,0,0,.3);
+  transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s ease,opacity .9s ease}
+.sign.rv{transform:translateY(38px) rotate(-.6deg)}
+.sign.rv.on:nth-child(1){transform:rotate(-1.05deg)}
+.sign.rv.on:nth-child(2){transform:rotate(.85deg)}
+.sign.rv.on:nth-child(3){transform:rotate(-1.4deg)}
+.sign.rv.on:nth-child(4){transform:rotate(1.1deg)}
+@media(hover:hover){
+  .sign.rv.on:nth-child(1):hover{transform:rotate(2.3deg) translateY(-5px);box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3)}
+  .sign.rv.on:nth-child(2):hover{transform:rotate(-2.7deg) translateY(-5px);box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3)}
+  .sign.rv.on:nth-child(3):hover{transform:rotate(1.9deg) translateY(-5px);box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3)}
+  .sign.rv.on:nth-child(4):hover{transform:rotate(-1.8deg) translateY(-5px);box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3)}
+}
+.sign::before,.sign::after{content:'';position:absolute;top:11px;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 32%,#5D4326,#2A1C0E);box-shadow:0 1px 1px rgba(255,255,255,.24)}
+.sign::before{inset-inline-start:12px}
+.sign::after{inset-inline-end:12px}
+.sign .t{font-family:'Cooperative',serif;font-size:clamp(18px,1.9vw,26px);display:block;margin-bottom:4px;
+  text-shadow:0 1px 0 rgba(255,255,255,.28),0 -1px 0 rgba(0,0,0,.35)}
+.sign .d{font-size:clamp(13.5px,1.1vw,14.5px);line-height:1.6;color:#4B3018;opacity:.92;
+  display:block;padding-inline-end:34px}
+.sign .num{position:absolute;inset-inline-end:clamp(18px,2.6vw,34px);bottom:12px;
+  font-family:'Cooperative',serif;font-size:12px;letter-spacing:.2em;opacity:.45}
+
+/* ═══ 4 · services ═══ */
+#services .scrim{background:linear-gradient(to bottom,rgba(7,9,15,0) 0%,rgba(9,12,20,.72) 12%,rgba(9,12,20,.78) 88%,rgba(7,9,15,0) 100%)}
+.serv-head{text-align:center;margin-bottom:clamp(44px,9vh,110px)}
+.serv-head h2{font-size:clamp(30px,5.4vw,74px);margin:0 0 14px;color:#F3E6CD;
+  text-shadow:0 6px 40px rgba(0,0,0,.7)}
+.serv-head p{color:rgba(234,219,192,.78);max-width:52ch;margin:0 auto;font-size:clamp(14.5px,1.2vw,18px)}
+.cards{display:grid;gap:clamp(22px,3vw,40px);align-items:stretch}
+@media(min-width:700px) and (max-width:959px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;border-radius:16px;overflow:hidden;background:#160F0A;
+  display:flex;flex-direction:column;height:100%;
+  box-shadow:0 34px 80px rgba(0,0,0,.6);will-change:transform;
+  transition:box-shadow .5s cubic-bezier(.16,1,.3,1)}
+.card .media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0E0A06;flex:none}
+.card .media img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04);
+  transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.card .media::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(16,11,7,.95) 0%,rgba(16,11,7,.15) 55%,rgba(16,11,7,.35) 100%)}
+@media(hover:hover){
+  .card:hover{box-shadow:0 48px 110px rgba(0,0,0,.72)}
+  .card:hover .media img{transform:scale(1.1)}
+}
+.card .tag{position:absolute;z-index:3;top:14px;inset-inline-start:14px;background:rgba(242,102,30,.94);
+  color:#fff;font-size:11px;font-weight:500;letter-spacing:.16em;padding:6px 13px;border-radius:99px}
+.card .body{position:relative;padding:clamp(22px,2.4vw,34px);margin-top:-64px;z-index:3;
+  flex:1;display:flex;flex-direction:column}
+.card h3{font-size:clamp(21px,2vw,29px);margin:0 0 6px;color:#F4E7CE;text-shadow:0 3px 22px rgba(0,0,0,.85)}
+.card .lead{color:var(--trail-o);font-weight:500;font-size:14.5px;margin:0 0 14px;
+  text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.card p:not(.lead){color:rgba(226,209,183,.86);font-size:14.5px;line-height:1.75;margin:0}
+.card .more{display:inline-flex;align-items:center;gap:9px;margin-top:auto;padding-top:22px;
+  align-self:flex-start;color:#F4E7CE;text-decoration:none;font-size:14.5px;font-weight:500;
+  transition:gap .3s,color .3s}
+.card .more span:first-child{border-bottom:1px solid rgba(242,102,30,.6);padding-bottom:4px}
+@media(hover:hover){.card .more:hover{gap:16px;color:var(--trail-o)}}
+
+/* ═══ 5 · contact ═══ */
+#contact .scrim{background:linear-gradient(to bottom,rgba(7,9,15,0) 0%,rgba(7,9,15,.80) 14%,rgba(7,9,15,.92) 70%,rgba(7,9,15,.98) 100%),
+  radial-gradient(70% 45% at 50% 80%,rgba(242,102,30,.14),transparent 60%)}
+.contact-grid{display:grid;gap:clamp(38px,4vw,60px);align-items:center;text-align:start}
+@media(min-width:920px){.contact-grid{grid-template-columns:.9fr 1.1fr}}
+.contact-copy h2{font-size:clamp(32px,5.4vw,74px);margin:0 0 20px;color:#F2E4CA;
+  text-shadow:0 6px 40px rgba(0,0,0,.7)}
+.contact-copy p{color:rgba(234,219,192,.82);font-size:clamp(15px,1.3vw,19px);max-width:40ch}
+.contact-meta{margin-top:clamp(24px,3.4vw,34px);display:flex;flex-direction:column;gap:12px}
+.contact-meta a{color:rgba(234,219,192,.9);text-decoration:none;font-size:15.5px;display:flex;
+  align-items:center;gap:12px;width:fit-content;transition:color .25s}
+.contact-meta .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(234,219,192,.28);font-size:15px;flex:none}
+@media(hover:hover){.contact-meta a:hover{color:var(--trail-o)}}
+.ember{width:9px;height:9px;border-radius:50%;background:var(--trail-o);flex:none;
+  box-shadow:0 0 16px 5px rgba(242,102,30,.55);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.86)}50%{opacity:1;transform:scale(1.15)}}
+
+.camp{position:relative;padding-bottom:24px}
+.logs{position:absolute;inset-inline:-10px;bottom:0;height:40px;z-index:1;display:flex;gap:6px}
+.logs i{flex:1;border-radius:99px;background:linear-gradient(180deg,#6B4A2C,#3A2614 65%,#241407);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 14px 30px rgba(0,0,0,.65);position:relative}
+.logs i::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:20px;
+  border-radius:99px 0 0 99px;background:radial-gradient(ellipse at 60% 50%,#B07C46,#6B4A2C 55%,#3A2614)}
+.notebook{position:relative;z-index:2;color:var(--ink);border-radius:6px 6px 3px 3px;
+  padding:clamp(24px,3vw,42px) clamp(18px,3vw,40px) clamp(26px,3vw,40px);
+  box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.7);transform:rotate(-.7deg);
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(110,74,50,.10) 33px 34px),
+    linear-gradient(168deg,#F3E6CC 0%,#E7D5B4 100%)}
+.notebook::before{content:'';position:absolute;top:0;bottom:0;inset-inline-end:clamp(22px,3vw,38px);
+  width:1px;background:rgba(210,90,60,.35)}
+.rings{position:absolute;top:-11px;inset-inline:22px;display:flex;justify-content:space-between;z-index:4}
+.rings i{width:10px;height:22px;border-radius:99px;background:linear-gradient(#DCD6CC,#8E8880);
+  box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.notebook h3{font-size:clamp(21px,2.3vw,31px);margin:0 0 4px;color:var(--rock-2)}
+.notebook .hint{font-size:13.5px;color:#7A5A3E;margin:0 0 22px}
+.frow{display:grid;gap:0}
+@media(min-width:560px){.frow.two{grid-template-columns:1fr 1fr;gap:0 16px}}
+.field{position:relative;margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#7A5A3E;margin-bottom:6px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.35);border:0;
+  border-bottom:1.5px solid rgba(110,74,50,.4);padding:11px 4px;font-family:'Discovery',sans-serif;
+  font-weight:300;font-size:16px;color:var(--ink);border-radius:3px 3px 0 0;outline:none;
+  transition:border-color .25s,background .25s}
+.field textarea{resize:vertical;min-height:88px}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--trail-o);
+  background:rgba(255,255,255,.62)}
+.submit{margin-top:8px;width:100%;border:0;cursor:pointer;background:var(--trail-o);color:#fff;
+  font-family:'Discovery',sans-serif;font-weight:500;font-size:16.5px;padding:16px;border-radius:99px;
+  box-shadow:0 14px 34px rgba(242,102,30,.34);
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+@media(hover:hover){.submit:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(242,102,30,.46)}}
+.thanks{display:none;text-align:center;padding:34px 10px;color:var(--rock-2)}
+.thanks.on{display:block}
+.thanks .big{font-family:'Cooperative',serif;font-size:26px;margin-bottom:8px;color:var(--trail-o)}
+
+footer{position:relative;z-index:3;margin-top:clamp(60px,10vh,120px);
+  padding:24px 0 calc(36px + env(safe-area-inset-bottom));
+  border-top:1px solid rgba(234,219,192,.16);display:flex;flex-wrap:wrap;gap:14px 20px;
+  justify-content:space-between;align-items:center;color:rgba(234,219,192,.55);font-size:13px}
+footer .brand{font-size:20px}
+footer .credit{flex:1 1 auto;text-align:center}
+footer .credit a{color:rgba(234,219,192,.85);text-decoration:none;
+  border-bottom:1px solid rgba(242,102,30,.55);padding-bottom:2px;transition:color .25s}
+@media(hover:hover){footer .credit a:hover{color:var(--trail-o)}}
+@media(max-width:700px){
+  footer{justify-content:center;text-align:center;gap:12px}
+  footer .credit{flex:1 1 100%;order:3}
+  footer > div:last-child{flex:1 1 100%;order:4}
+}
+
+/* ═══ boot ═══ */
+#boot{position:fixed;inset:0;z-index:99;background:#07090F;display:grid;place-items:center;
+  transition:opacity .8s ease,visibility .8s}
+#boot.off{opacity:0;visibility:hidden}
+#boot .b{font-family:'Cooperative',serif;font-size:clamp(28px,7vw,34px);color:var(--sand)}
+#boot .b span{color:var(--trail-o)}
+#boot .bar{width:min(170px,50vw);height:2px;background:rgba(234,219,192,.18);margin:20px auto 0;
+  overflow:hidden;border-radius:2px}
+#boot .bar i{display:block;height:100%;width:0;background:var(--trail-o);transition:width .3s}
+
+/* ═══ phones ═══ */
+@media(max-width:760px){
+  #hero{height:190svh}
+  #quote{height:170svh}
+  .gap{height:52svh}
+  .gap .chap{font-size:11px;letter-spacing:.2em}
+  .flow{padding:clamp(70px,12vh,110px) 0}
+}
+/* phone typography: bigger, and the copy breaks where it reads best */
+@media(max-width:760px){
+  #hero h1{font-size:clamp(31px,8.8vw,46px);line-height:1.16}
+  #hero .sub{font-size:clamp(16.5px,4.5vw,19px);line-height:1.65}
+  .quote{font-size:clamp(24px,6.4vw,34px);line-height:1.45;max-width:19ch}
+  .notebook{transform:none}          /* the form sits straight on a phone */
+  .notebook::before{inset-inline-end:24px}
+}
+@media(max-width:620px){
+  .nb,.wide-only{display:none}
+  .sign .d{padding-inline-end:30px}
+}
+@media(max-width:400px){
+  .cta{font-size:14px;padding:14px 20px;gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important}
+  .scrollhint i,.ember{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="boot"><div style="text-align:center"><div class="b">קופי<span>טבע</span></div><div class="bar"><i></i></div></div></div>
+
+<canvas id="film"></canvas>
+<div id="veil"></div>
+<div id="vign"></div>
+<div id="grain"></div>
+<div id="rail"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top">קופי<span>טבע</span></a>
+  <nav class="nav">
+    <a href="#about">אודות</a>
+    <a href="#services">חוויות שטח</a>
+    <a href="#contact" class="btn-mini">בואו נדבר</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1 · HERO -->
+  <section class="act" id="hero" data-act="הירו">
+    <div class="scrim"></div>
+    <div class="stage">
+      <div class="hero-in" data-fade="hero">
+        <h1>המסע שלכם מתחיל<br>איפה שהשביל נגמר.</h1>
+        <p class="sub">לגלות את הארץ דרך הרגליים. מסעות עומק, טבע פראי<span class="wide-only">,</span><br class="nb"> והסיפורים שלא כתובים במפות.</p>
+        <a href="#contact" class="cta"><span>בואו ללכת לאיבוד (ולמצוא את עצמכם)</span><span class="arw">←</span></a>
+      </div>
+      <div class="scrollhint" data-fade="hero">גללו<i></i></div>
+    </div>
+  </section>
+
+  <div class="gap"><div class="chap">פרק א׳ · השביל</div></div>
+
+  <!-- 2 · QUOTE -->
+  <section class="act" id="quote" data-act="ציטוט">
+    <div class="scrim"></div>
+    <div class="stage">
+      <div data-fade="soft">
+        <div class="kicker">אנשים מטיילים</div>
+        <h2>קופי<em>טבע</em></h2>
+        <div class="blaze"><i></i><i></i><i></i></div>
+        <blockquote class="quote"><span class="mark">”</span>הדרך הכי טובה להכיר את הארץ, היא לתת לאדמה ללכלך לך את הנעליים<span class="mark">”</span></blockquote>
+        <div class="quote-by">אילון קופיט · מייסד</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gap"><div class="chap">פרק ב׳ · העלייה</div></div>
+
+  <!-- 3 · ABOUT -->
+  <section class="act" id="about" data-act="אודות">
+    <div class="scrim"></div>
+    <div class="flow"><div class="wrap">
+      <div class="about-head">
+        <div class="kicker rv">קיר הסלע</div>
+        <h2 class="rv">קצת על קופיטבע</h2>
+      </div>
+      <div class="about-grid">
+        <div class="stone rv" data-par="18">
+          <p><span class="drop">ה</span>כול התחיל מאהבה פשוטה לאדמה. אילון קופיט (25), חי ונושם את השטח. אחרי למעלה מ־5 שנים של שירות צבאי אינטנסיבי שבהן למד להכיר כל ואדי, רכס ושביל נסתר, הוא החליט להפוך את התשוקה למקצוע. כבוגר קורס הדרכת טיולים של "מסע ישראלי", אילון הקים את קופיטבע מתוך מטרה אחת ברורה: <strong>לקלף את המסכים ולהחזיר לאנשים את החיבור האותנטי, המחוספס והאמיתי לטבע.</strong></p>
+          <p>אנחנו לא מאמינים בטיולים דרך חלון האוטובוס. אנחנו מאמינים בזיעה, בהליכה מאומצת שפותחת את הלב, בקפה שחור שמתבשל על מדורה קטנה בפסגה, ובסיפורים שהאבנים לוחשות למי שמוכן לעצור ולהקשיב.</p>
+        </div>
+        <div class="signs" data-par="46">
+          <div class="sign rv"><span class="t">כל ואדי, כל רכס</span><span class="d">חמש שנות שירות בשטח הפכו את המפה לזיכרון.</span><span class="num">01</span></div>
+          <div class="sign rv"><span class="t">מדריך מוסמך</span><span class="d">בוגר קורס הדרכת טיולים של "מסע ישראלי".</span><span class="num">02</span></div>
+          <div class="sign rv"><span class="t">בלי חלון אוטובוס</span><span class="d">רק זיעה, נשימה ארוכה, ואדמה מתחת לנעליים.</span><span class="num">03</span></div>
+          <div class="sign rv"><span class="t">קפה על המדורה</span><span class="d">הפסגה היא לא הסוף - היא המקום שבו עוצרים להקשיב.</span><span class="num">04</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="gap"><div class="chap">פרק ג׳ · הפסגה</div></div>
+
+  <!-- 4 · SERVICES -->
+  <section class="act" id="services" data-act="שירותים">
+    <div class="scrim"></div>
+    <div class="flow"><div class="wrap">
+      <div class="serv-head">
+        <div class="kicker rv">הנוף הפתוח מהפסגה</div>
+        <h2 class="rv">לאן מטיילים?</h2>
+        <p class="rv">חוויות השטח שלנו - שלושה שבילים, שלושה קצבים, אותה אדמה.</p>
+      </div>
+      <div class="cards">
+        <article class="card rv">
+          <div class="media"><img src="frames/v2/046.jpg" alt="רכס תלול עם שביל מתפתל אל הפסגה" loading="lazy" decoding="async"></div>
+          <span class="tag">01 · אתגר</span>
+          <div class="body">
+            <h3>קצה גבול היכולת</h3>
+            <p class="lead">טרקים למטיבי לכת</p>
+            <p>מסלולים מאתגרים למי שאוהב להרגיש את השרירים שורפים. עליות שדורשות נשימה ארוכה, ירידות טכניות, ונופים ששמורים אך ורק למי שמוכן להתאמץ בשבילם.</p>
+            <a href="#contact" class="more"><span>לפרטים</span><span>←</span></a>
+          </div>
+        </article>
+        <article class="card rv">
+          <div class="media"><img src="frames/v5/050.jpg" alt="ואדי מדברי בשעת דמדומים תחת שמי כוכבים" loading="lazy" decoding="async"></div>
+          <span class="tag">02 · לילה</span>
+          <div class="body">
+            <h3>הצד האפל של המדבר</h3>
+            <p class="lead">מסעות לילה וכוכבים</p>
+            <p>כשהשמש שוקעת, המדבר מתעורר לחיים. הצטרפו אלינו לטיולים בלילות שקטים תחת שמים זרועי כוכבים, התחקות אחר עקבות של חיות לילה, ותצפיות אסטרונומיות מודרכות באזורים ללא זיהום אור.</p>
+            <a href="#contact" class="more"><span>לפרטים</span><span>←</span></a>
+          </div>
+        </article>
+        <article class="card rv">
+          <div class="media"><img src="frames/v4/054.jpg" alt="מרחבי הרים אינסופיים באור אחרון" loading="lazy" decoding="async"></div>
+          <span class="tag">03 · אישי</span>
+          <div class="body">
+            <h3>השביל שלכם</h3>
+            <p class="lead">מסעות בהתאמה אישית</p>
+            <p>חוגגים שחרור? יום הולדת עגול? או פשוט רוצים לגבש את הצוות מהעבודה במקום שאין בו קליטה סלולרית? אנחנו נתפור עבורכם מסלול אישי שמשלב אתגר פיזי, תוכן ערכי ברוח "מסע ישראלי", וחוויות שטח בלתי נשכחות.</p>
+            <a href="#contact" class="more"><span>לפרטים</span><span>←</span></a>
+          </div>
+        </article>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="gap"><div class="chap">פרק ד׳ · מחנה הלילה</div></div>
+
+  <!-- 5 · CONTACT -->
+  <section class="act" id="contact" data-act="צור קשר">
+    <div class="scrim"></div>
+    <div class="flow"><div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-copy rv">
+          <div class="kicker" style="justify-content:flex-start"><span class="ember"></span> מחנה הלילה</div>
+          <h2>בואו נשב על קפה.</h2>
+          <p>ההרפתקה הבאה שלכם מתחילה כאן. תשאירו לנו פרטים, נשים מים על הפינג׳אן, ונחזור אליכם כדי לתכנן את המסע הבא שלכם.</p>
+          <div class="contact-meta">
+            <a href="tel:+972543227362"><span class="ic">☎</span><span>054-322-7362</span></a>
+            <a href="mailto:hi@kofiteva.co.il"><span class="ic">✉</span><span>hi@kofiteva.co.il</span></a>
+            <a href="#top"><span class="ic">⛰</span><span>יוצאים מכל מקום בארץ</span></a>
+          </div>
+        </div>
+        <div class="camp rv">
+          <div class="logs"><i></i><i></i><i></i><i></i></div>
+          <div class="notebook">
+            <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <form id="regform" novalidate>
+              <h3>טופס רישום למסע</h3>
+              <p class="hint">מלאו את הפרטים - נחזור אליכם תוך יום עבודה.</p>
+              <div class="frow two">
+                <div class="field"><label for="f-name">שם מלא</label><input id="f-name" name="name" type="text" required autocomplete="name"></div>
+                <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+              </div>
+              <div class="frow">
+                <div class="field"><label for="f-mail">אימייל</label><input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email"></div>
+              </div>
+              <div class="field"><label for="f-msg">כמה מילים עלינו ועליכם</label><textarea id="f-msg" name="msg" rows="3"></textarea></div>
+              <button class="submit" type="submit">שלחו לנו הודעה</button>
+            </form>
+            <div class="thanks" id="thanks">
+              <div class="big">נרשמתם למסע.</div>
+              <p style="margin:0">שמנו מים על הפינג׳אן - נחזור אליכם בקרוב מאוד.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <a class="brand" href="#top">קופי<span>טבע</span></a>
+        <div class="credit">האתר נבנה על ידי <a href="https://iditlaub.com" target="_blank" rel="noopener">עידית לאוב</a></div>
+        <div>© <span id="yr"></span> קופיטבע · כל הזכויות שמורות</div>
+      </footer>
+    </div></div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+'use strict';
+const DPR    = Math.min(window.devicePixelRatio || 1, 2);
+const pad3   = n => String(n).padStart(3,'0');
+const clamp  = (v,a,b) => v<a?a:v>b?b:v;
+const smooth = t => t*t*(3-2*t);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL  = () => window.innerWidth < 900;
+
+/* ══ ONE CONTINUOUS FILM — 5 sequences stitched into a single timeline ══ */
+const SEGS = [
+  {dir:'frames/v1', n:100}, {dir:'frames/v2', n:100}, {dir:'frames/v3', n:100},
+  {dir:'frames/v4', n:100}, {dir:'frames/v5', n:100}
+];
+const OFF = []; let TOTAL = 0;
+SEGS.forEach(s=>{ OFF.push(TOTAL); s.imgs=null; s.ready=null; TOTAL += s.n; });
+
+/* phones decode every other frame — half the memory, same journey */
+const STEP = (window.innerWidth < 760 || (navigator.deviceMemory || 8) <= 4) ? 2 : 1;
+
+const cv  = document.getElementById('film');
+const ctx = cv.getContext('2d',{alpha:false});
+let cw=0, ch=0, target=0, lastImg=null;
+
+function sizeCanvas(){
+  cw = Math.round(window.innerWidth*DPR);
+  ch = Math.round(window.innerHeight*DPR);
+  cv.width = cw; cv.height = ch;
+  lastImg = null;
+}
+sizeCanvas();
+
+function loadSeg(i, onProgress){
+  const s = SEGS[i];
+  if(!s || s.imgs) return;
+  s.imgs = new Array(s.n); s.ready = new Array(s.n).fill(false);
+  let want = 0, done = 0;
+  for(let k=0;k<s.n;k+=STEP) want++;
+  for(let k=0;k<s.n;k+=STEP){
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload  = ()=>{ s.ready[k]=true; done++; if(onProgress) onProgress(done/want); if(done<3) paint(true); };
+    im.onerror = ()=>{ done++; if(onProgress) onProgress(done/want); };
+    im.src = s.dir+'/'+pad3(k)+'.jpg';
+    s.imgs[k] = im;
+  }
+}
+function freeSeg(i){
+  const s = SEGS[i];
+  if(!s || !s.imgs) return;
+  for(const im of s.imgs) if(im){ im.onload=null; im.onerror=null; im.src=''; }
+  s.imgs=null; s.ready=null;
+}
+function frameAt(f){
+  for(let d=0; d<TOTAL; d++){
+    for(const g of (d===0?[0]:[-d,d])){
+      const i = f+g;
+      if(i<0 || i>=TOTAL) continue;
+      const seg = Math.min(SEGS.length-1, Math.floor(i/100));
+      const s = SEGS[seg], loc = i - OFF[seg];
+      if(s.imgs && s.ready[loc]) return s.imgs[loc];
+    }
+  }
+  return null;
+}
+function paint(force){
+  const im = frameAt(target);
+  if(!im || !im.naturalWidth || !cw) return;
+  if(im === lastImg && !force) return;
+  lastImg = im;
+  const sc = Math.max(cw/im.naturalWidth, ch/im.naturalHeight);
+  const w = im.naturalWidth*sc, h = im.naturalHeight*sc;
+  ctx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);
+}
+
+const pars    = [...document.querySelectorAll('[data-par]')];
+const fades   = [...document.querySelectorAll('[data-fade]')];
+const heroAct = document.getElementById('hero');
+const topbar  = document.getElementById('topbar');
+const rail    = document.getElementById('rail');
+let smoothF = 0, primed = false;
+
+function tick(){
+  const vh  = window.innerHeight;
+  const max = document.documentElement.scrollHeight - vh;
+  const p   = clamp(window.scrollY / (max||1), 0, 1);
+
+  const want = p*(TOTAL-1);
+  smoothF += (want - smoothF)*0.24;
+  target = Math.round(primed ? smoothF : want);
+
+  const seg = clamp(Math.floor(target/100), 0, SEGS.length-1);
+  const localP = (target - OFF[seg])/100;
+  loadSeg(seg);
+  if(localP > 0.55) loadSeg(seg+1);
+  if(localP < 0.45) loadSeg(seg-1);
+  for(let i=0;i<SEGS.length;i++) if(Math.abs(i-seg) > 1) freeSeg(i);
+  paint(false);
+
+  rail.style.width = (p*100).toFixed(2)+'%';
+  topbar.classList.toggle('solid', window.scrollY > vh*0.6);
+
+  const hr = heroAct.getBoundingClientRect();
+  const hp = clamp(-hr.top / (hr.height - vh || 1), 0, 1);
+  for(const el of fades){
+    if(el.dataset.fade === 'hero'){
+      el.style.opacity = (1 - smooth(clamp((hp-0.42)/0.38,0,1))).toFixed(3);
+      el.style.transform = 'translate3d(0,'+(-hp*70).toFixed(1)+'px,0)';
+    } else {
+      const r = el.closest('.act').getBoundingClientRect();
+      const q = clamp(-r.top/(r.height - vh || 1), 0, 1);
+      const io = smooth(clamp(q/0.26,0,1));
+      const oo = 1 - smooth(clamp((q-0.66)/0.3,0,1));
+      el.style.opacity = (io*oo).toFixed(3);
+      el.style.transform = 'translate3d(0,'+((1-io)*46 - (1-oo)*46).toFixed(1)+'px,0)';
+    }
+  }
+
+  if(!SMALL() && !REDUCE){
+    for(const el of pars){
+      const r = el.getBoundingClientRect();
+      if(r.bottom < -300 || r.top > vh+300) continue;
+      const rel = (r.top + r.height/2 - vh/2)/vh;
+      el.style.transform = 'translate3d(0,'+(-rel*parseFloat(el.dataset.par)).toFixed(1)+'px,0)';
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* resize — ignore the address-bar hide/show jitter on phones */
+let lastW = window.innerWidth, lastH = window.innerHeight;
+window.addEventListener('resize', ()=>{
+  if(window.innerWidth === lastW && Math.abs(window.innerHeight-lastH) < 130) return;
+  lastW = window.innerWidth; lastH = window.innerHeight;
+  if(SMALL()) pars.forEach(el=>{ el.style.transform=''; });
+  sizeCanvas(); paint(true);
+  if(window.ScrollTrigger) ScrollTrigger.refresh();
+},{passive:true});
+
+/* reveals */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
+}),{rootMargin:'-6% 0px -10% 0px'});
+document.querySelectorAll('.rv').forEach((el,i)=>{
+  el.style.transitionDelay = (Math.min(i%4,3)*90)+'ms'; io.observe(el);
+});
+
+/* ══ GSAP — the story text fills in, word by word, as you read down it ══ */
+function splitWords(el){
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const texts = []; let n;
+  while(n = walker.nextNode()) texts.push(n);
+  const words = [];
+  for(const t of texts){
+    if(!t.nodeValue.trim()) continue;
+    const frag = document.createDocumentFragment();
+    for(const part of t.nodeValue.split(/(\s+)/)){
+      if(!part) continue;
+      if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); continue; }
+      const s = document.createElement('span');
+      s.className = 'w'; s.textContent = part;
+      frag.appendChild(s); words.push(s);
+    }
+    t.parentNode.replaceChild(frag, t);
+  }
+  return words;
+}
+if(window.gsap && window.ScrollTrigger && !REDUCE){
+  gsap.registerPlugin(ScrollTrigger);
+  document.querySelectorAll('.stone p').forEach(p=>{
+    const words = splitWords(p);
+    if(!words.length) return;
+    gsap.set(words,{opacity:.17, y:5});
+    gsap.to(words,{
+      opacity:1, y:0, ease:'none', stagger:0.05,
+      scrollTrigger:{ trigger:p, start:'top 84%', end:'bottom 62%', scrub:0.6 }
+    });
+  });
+}
+
+/* boot — the hero is complete the moment the curtain lifts */
+const boot = document.getElementById('boot'), bar = boot.querySelector('.bar i');
+let opened = false;
+function open(){
+  if(opened) return; opened = true;
+  paint(true);
+  boot.classList.add('off');
+  setTimeout(()=>{ primed = true; }, 400);
+  requestAnimationFrame(tick);
+}
+loadSeg(0, p=>{ bar.style.width = Math.round(p*100)+'%'; if(p > 0.22) open(); });
+setTimeout(open, 4000);
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+/* form */
+document.getElementById('regform').addEventListener('submit', function(e){
+  e.preventDefault();
+  let ok = true;
+  this.querySelectorAll('[required]').forEach(f=>{
+    if(!f.value.trim()){ ok=false; f.style.borderBottomColor='#C0392B'; }
+  });
+  if(!ok) return;
+  this.style.display='none';
+  document.getElementById('thanks').classList.add('on');
+});
+document.getElementById('yr').textContent = new Date().getFullYear();
+})();
+</script>
+<script src="review.js"></script>
+</body>
+</html>
